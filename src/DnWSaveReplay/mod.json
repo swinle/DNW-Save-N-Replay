@@ -1,0 +1,12 @@
+{
+  "id": "dnwsavereplay",
+  "name": "DNW Save N' Replay",
+  "version": "0.3.0",
+  "author": "swinle",
+  "description": "More save slots on the original save screen, a save progress editor, and automatic save backups.",
+  "assembly": "DnWSaveReplay.dll",
+  "loaderVersion": ">=1.10.0",
+  "dependencies": [],
+  "loadAfter": [],
+  "loadBefore": []
+}

@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>DnWSaveReplay</AssemblyName>
+    <RootNamespace>DnWSaveReplay</RootNamespace>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+
+    <!-- Override with -p:GameDir="..." or the DNW_GAME_DIR environment variable. -->
+    <GameDir Condition="'$(GameDir)' == ''">$(DNW_GAME_DIR)</GameDir>
+    <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Drag'n Wash</GameDir>
+    <Managed>$(GameDir)\DragNWash_Data\Managed</Managed>
+    <LoaderDir>$(GameDir)\DnWModLoader</LoaderDir>
+    <DistDir>$(MSBuildThisFileDirectory)..\..\dist\$(AssemblyName)</DistDir>
+  </PropertyGroup>
+
+  <!-- Private=false: game, Unity and loader DLLs are never copied into the mod. -->
+  <ItemGroup>
+    <Reference Include="DnWModLoader" HintPath="$(LoaderDir)\DnWModLoader.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(LoaderDir)\0Harmony.dll" Private="false" />
+    <Reference Include="Assembly-CSharp" HintPath="$(Managed)\Assembly-CSharp.dll" Private="false" />
+    <Reference Include="Newtonsoft.Json" HintPath="$(Managed)\Newtonsoft.Json.dll" Private="false" />
+    <Reference Include="UnityEngine" HintPath="$(Managed)\UnityEngine.dll" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(Managed)\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="UnityEngine.UIModule" HintPath="$(Managed)\UnityEngine.UIModule.dll" Private="false" />
+    <Reference Include="UnityEngine.UI" HintPath="$(Managed)\UnityEngine.UI.dll" Private="false" />
+    <Reference Include="Unity.TextMeshPro" HintPath="$(Managed)\Unity.TextMeshPro.dll" Private="false" />
+  </ItemGroup>
+
+  <!-- Produces a ready-to-copy mod folder in dist\. -->
+  <Target Name="PackageMod" AfterTargets="Build">
+    <Copy SourceFiles="$(TargetPath);$(MSBuildThisFileDirectory)mod.json" DestinationFolder="$(DistDir)" />
+  </Target>
+
+  <!-- Opt-in only: dotnet build -p:Deploy=true -->
+  <Target Name="DeployToGame" AfterTargets="PackageMod" Condition="'$(Deploy)' == 'true'">
+    <Copy SourceFiles="$(TargetPath);$(MSBuildThisFileDirectory)mod.json" DestinationFolder="$(GameDir)\Mods\$(AssemblyName)" />
+  </Target>
+
+</Project>
